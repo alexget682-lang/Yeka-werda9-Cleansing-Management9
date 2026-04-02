@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>የየካ ወረዳ 9 ፅዳት v29.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --pink: #ec4899; --cyan: #06b6d4; --gold: #f59e0b; --white: #ffffff; --green: #10b981; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--white); margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        .header { padding: 25px 15px; background: linear-gradient(135deg, var(--pink), #4c1d95); border-radius: 0 0 40px 40px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        .container { width: 92%; margin: 15px auto; }
+        
+        /* ዋና ገፅ በተኖች */
+        .main-btn { width: 100%; padding: 22px; margin-bottom: 15px; border: none; border-radius: 20px; font-size: 18px; font-weight: bold; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 15px; transition: 0.3s; }
+        .btn-nq { background: linear-gradient(45deg, #ec4899, #8b5cf6); }
+        .btn-gz { background: linear-gradient(45deg, #06b6d4, #3b82f6); }
+        .btn-admin { background: #334155; border: 1px solid #475569; margin-top: 20px; }
+
+        .section { display: none; background: var(--card); padding: 20px; border-radius: 30px; animation: slideIn 0.4s ease; }
+        
+        /* ፎርም ኤለመንቶች */
+        .field { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-size: 14px; color: #94a3b8; }
+        select, input { width: 100%; padding: 15px; border-radius: 12px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 16px; box-sizing: border-box; }
+        
+        .check-box { display: flex; align-items: center; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 15px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        input[type="checkbox"] { width: 22px; height: 22px; margin-right: 12px; accent-color: var(--pink); }
+
+        .send-btn { width: 100%; padding: 18px; border-radius: 15px; border: none; background: var(--green); color: white; font-size: 18px; font-weight: bold; margin-top: 10px; }
+        .back-link { display: block; text-align: center; margin-top: 15px; color: #94a3b8; text-decoration: none; font-size: 14px; }
+
+        /* የአስተዳደር ገፅ */
+        .rank-card { background: rgba(245, 158, 11, 0.1); border: 1px solid var(--gold); padding: 15px; border-radius: 20px; margin-bottom: 20px; }
+        .table-scroll { overflow-x: auto; border-radius: 15px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
+        th, td { padding: 12px; border: 1px solid rgba(255,255,255,0.05); text-align: left; }
+        th { background: #1e293b; color: var(--gold); }
+        .gps-btn { color: #4ade80; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0;">የየካ ወረዳ 9 ፅዳት</h2>
+        <p style="margin:5px 0 0; opacity:0.8; font-size:13px;">የክትትልና የአፈፃፀም መቆጣጠሪያ</p>
+    </div>
+
+    <div class="container" id="menu-page">
+        <button class="main-btn btn-nq" onclick="show('nq-section')">
+            <i class="fas fa-shovels"></i> የንቅናቄ ስራ ሪፖርት
+        </button>
+        <button class="main-btn btn-gz" onclick="show('gz-section')">
+            <i class="fas fa-bullhorn"></i> የግንዛቤ ስራ ሪፖርት
+        </button>
+        <button class="main-btn btn-admin" onclick="adminLogin()">
+            <i class="fas fa-user-shield"></i> ለአስተዳደር (Admin)
+        </button>
+    </div>
+
+    <div id="nq-section" class="section container">
+        <h3 style="color:var(--pink); text-align:center;">የንቅናቄ ስራ መሙያ</h3>
+        <div class="field">
+            <label>የባለሙያ ስም</label>
+            <select class="st-select" onchange="sync(this)"></select>
+        </div>
+        <div class="field">
+            <label>የተሰበሰበ ቆሻሻ (ኪ.ግ)</label>
+            <input type="number" id="nq-waste" placeholder="0">
+        </div>
+        <div class="check-box">
+            <input type="checkbox" id="nq-block"> <span>የብሎክ ፅዳት ተከናውኗል</span>
+        </div>
+        <button class="send-btn" onclick="submit('ንቅናቄ')">ሪፖርት ላክ</button>
+        <a href="#" class="back-link" onclick="location.reload()">ተመለስ</a>
+    </div>
+
+    <div id="gz-section" class="section container">
+        <h3 style="color:var(--cyan); text-align:center;">የግንዛቤ ስራ መሙያ</h3>
+        <div class="field">
+            <label>የባለሙያ ስም</label>
+            <select class="st-select" onchange="sync(this)"></select>
+        </div>
+        <div class="check-box"><input type="checkbox" id="gz-io"> <span>የግቢ ውስጥና ውጭ ፅዳት</span></div>
+        <div class="check-box"><input type="checkbox" id="gz-hc"> <span>የቤት ለቤት ኮምፖስት ዝግጅት</span></div>
+        <div class="check-box"><input type="checkbox" id="gz-rv"> <span>በመልሶ መጠቀም እቃ አትክልት ማዘጋጀት</span></div>
+        <div class="check-box"><input type="checkbox" id="gz-tg"> <span>የቴሌግራም ማህበረሰብ አባል ማድረግ</span></div>
+        <button class="send-btn" style="background:var(--cyan);" onclick="submit('ግንዛቤ')">ሪፖርት ላክ</button>
+        <a href="#" class="back-link" onclick="location.reload()">ተመለስ</a>
+    </div>
+
+    <div id="admin-section" class="section container" style="max-width:98%;">
+        <div class="rank-card">
+            <h4 style="margin-top:0; color:var(--gold);"><i class="fas fa-trophy"></i> የባለሙያዎች አፈፃፀም ደረጃ (Rank)</h4>
+            <div id="rank-list" style="font-size:14px;">መረጃ በመጫን ላይ...</div>
+        </div>
+
+        <button class="main-btn" style="background:var(--green); font-size:15px; padding:15px;" onclick="downloadData()">
+            <i class="fas fa-file-excel"></i> ሙሉ ሪፖርት በ Excel አውርድ
+        </button>
+
+        <div class="table-scroll">
+            <table id="rep-table">
+                <thead>
+                    <tr><th>ቀን</th><th>ስም</th><th>ዘርፍ</th><th>ኪግ</th><th>ዝርዝር ስራ</th><th>ቦታ (GPS)</th></tr>
+                </thead>
+                <tbody id="rep-body"></tbody>
+            </table>
+        </div>
+        <a href="#" class="back-link" onclick="location.reload()">ተመለስ</a>
+    </div>
+
+    <script>
+        // *** እዚህ ጋር የጎግል ሽት ሊንክህን አስገባ ***
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbz_GCH6_Zt1UeG4bN_tDkS9BqG9z_yG9yG/exec';
+
+        const staff = [
+            {n:"አስናቀች ደገፋ", q:"ሀና"}, {n:"ጸጋዬ ተስፋዬ", q:"ሀና"}, {n:"ሰናይት አርባ", q:"ሀና"},
+            {n:"ሰሚራ መሀመድ", q:"ኤልሞ"}, {n:"ታዬ ዘሪሁን", q:"ኤልሞ"}, {n:"ኑኑሽ ደመና", q:"ኤልሞ"},
+            {n:"መሳይ መንግስቱ", q:"ምስራቅ ጮራ"}, {n:"ሸዊት አባይ", q:"ምስራቅ ጮራ"}, {n:"አብዲ መርዕድ", q:"ምስራቅ ጮራ"},
+            {n:"ገዳ ኑርጊ", q:"ወንድም አማች"}, {n:"አመሃ እሸቱ", q:"ወንድም አማች"}, {n:"ውብአዲስ ግርማ", q:"ወንድም አማች"},
+            {n:"ፌበን አሰማ", q:"ቦሌ ጀሊሳ"}, {n:"ትዕግስት ሀይሌ", q:"ቦሌ ጀሊሳ"}, {n:"ጆቴ ሙለታ", q:"ቦሌ ጀሊሳ"}
+        ];
+
+        let userLoc = "0,0";
+        window.onload = () => {
+            document.querySelectorAll('.st-select').forEach(s => {
+                s.innerHTML = '<option value="">-- ስም ይምረጡ --</option>';
+                staff.forEach(i => s.innerHTML += `<option value="${i.n}">${i.n} (${i.q})</option>`);
+            });
+            navigator.geolocation.getCurrentPosition(p => userLoc = p.coords.latitude + "," + p.coords.longitude);
+        };
+
+        function sync(e) { document.querySelectorAll('.st-select').forEach(s => s.value = e.value); }
+        function show(id) { document.getElementById('menu-page').style.display='none'; document.getElementById(id).style.display='block'; }
+
+        function submit(type) {
+            const name = document.querySelector('.st-select').value;
+            if(!name) return alert("እባክዎ ስም ይምረጡ!");
+
+            let work = "";
+            let waste = 0;
+
+            if(type === 'ንቅናቄ') {
+                waste = document.getElementById('nq-waste').value || 0;
+                work = document.getElementById('nq-block').checked ? "ብሎክ ፅዳት ተከናውኗል" : "-";
+            } else {
+                work = [
+                    document.getElementById('gz-io').checked ? "ግቢ ፅዳት" : "",
+                    document.getElementById('gz-hc').checked ? "ኮምፖስት" : "",
+                    document.getElementById('gz-rv').checked ? "አትክልት" : "",
+                    document.getElementById('gz-tg').checked ? "ቴሌግራም" : ""
+                ].filter(Boolean).join(", ");
+            }
+
+            const payload = { ባለሙያ: name, ዘርፍ: type, ቆሻሻ_ኪግ: waste, ዝርዝር_ስራ: work, ሎኬሽን: userLoc };
+
+            alert("ሪፖርቱ እየተላከ ነው...");
+            fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) })
+            .then(() => { alert("ተልኳል!"); location.reload(); });
+        }
+
+        function adminLogin() {
+            if(prompt("Password:") === "1234") {
+                show('admin-section');
+                loadAdmin();
+            }
+        }
+
+        let cache = [];
+        function loadAdmin() {
+            fetch(scriptURL).then(r => r.json()).then(data => {
+                cache = data;
+                // ደረጃ ማስላት
+                let scores = {};
+                data.forEach(d => scores[d.ባለሙያ] = (scores[d.ባለሙያ] || 0) + Number(d.ቆሻሻ_ኪግ));
+                let sorted = Object.keys(scores).map(n => ({n:n, s:scores[n]})).sort((a,b) => b.s - a.s);
+                
+                document.getElementById('rank-list').innerHTML = sorted.slice(0,5).map((s,i) => 
+                    `<div>${i+1}. ${s.n} — <b>${s.s} ኪግ</b></div>`).join('');
+
+                document.getElementById('rep-body').innerHTML = data.map(d => `
+                    <tr>
+                        <td>${d.ቀን}</td><td>${d.ባለሙያ}</td><td>${d.ዘርፍ}</td>
+                        <td>${d.ቆሻሻ_ኪግ}</td><td>${d.ዝርዝር_ስራ}</td>
+                        <td><a href="https://www.google.com/maps?q=${d.ሎኬሽን}" target="_blank" class="gps-btn"><i class="fas fa-map-marker-alt"></i> ካርታ</a></td>
+                    </tr>
+                `).join('');
+            });
+        }
+
+        function downloadData() {
+            const ws = XLSX.utils.json_to_sheet(cache);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "ሪፖርት");
+            XLSX.writeFile(wb, "የየካ_ወረዳ9_ሪፖርት.xlsx");
+        }
+    </script>
+</body>
+</html>
